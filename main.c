@@ -35,6 +35,35 @@ int main(void) {
             continue;
         }
 
+        // built-ins
+        if (strcmp(args[0], "exit") == 0) {
+            break;
+        }
+
+        if (strcmp(args[0], "cd") == 0) {
+            char *dir = args[1];
+            if (dir == NULL) {
+                dir = getenv("HOME");
+                if (dir == NULL) {
+                    fprintf(stderr, "cd: HOME not set\n");
+                    continue;
+                }
+            }
+            if (chdir(dir) == -1) {
+                perror("cd");
+            }
+            continue;
+        }
+
+        if (strcmp(args[0], "help") == 0) {
+            printf("mysh built-ins:\n");
+            printf("  cd [dir]  change directory (no argument goes home)\n");
+            printf("  help      show this message\n");
+            printf("  exit      quit the shell\n");
+            continue;
+        }
+
+        // external commands
         pid_t pid = fork();
         if (pid == 0) {
             execvp(args[0], args);
