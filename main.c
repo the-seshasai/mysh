@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
 
 #define MAX_ARGS 64
 #define DELIMS " \t\n"
@@ -29,8 +31,19 @@ int main(void) {
         }
         args[argc] = NULL;
 
-        for (int i = 0; args[i] != NULL; i++) {
-            printf("%s\n", args[i]);
+        if (args[0] == NULL) {
+            continue;
+        }
+
+        pid_t pid = fork();
+        if (pid == 0) {
+            execvp(args[0], args);
+            perror(args[0]);
+            exit(EXIT_FAILURE);
+        } else if (pid > 0) {
+            waitpid(pid, NULL, 0);
+        } else {
+            perror("fork");
         }
     }
 
